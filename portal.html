@@ -259,6 +259,19 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
+    .version-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      vertical-align: middle;
+      margin-inline-start: 6px;
+    }
+
     /* Topbar & KPIs */
     .topbar {
       display: flex;
@@ -596,7 +609,10 @@
             onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-size:28px;font-weight:900;color:#1E3A5F;&quot;>B</span>';" />
         </div>
         <h1 class="login-title">بورتال BasarOne التجاري</h1>
-        <p class="login-sub">إدارة التراخيص والاشتراكات السحابية</p>
+        <p class="login-sub">
+          إدارة التراخيص والاشتراكات السحابية
+          <span class="version-pill js-portal-ver">الإصدار v1.0.10</span>
+        </p>
 
         <label class="field-label" for="emailInput">البريد الإلكتروني للإدارة</label>
         <input id="emailInput" class="input" type="email" autocomplete="email" placeholder="admin@basarone.com" />
@@ -618,7 +634,10 @@
         <div class="brand">
           <img src="logo-basarone.png" alt="BasarOne" onerror="this.style.display='none'" />
           <div>
-            <h1>BasarOne — بورتال الاشتراكات</h1>
+            <h1>
+              BasarOne — بورتال الاشتراكات
+              <span class="version-pill js-portal-ver">الإصدار v1.0.10</span>
+            </h1>
             <small id="adminEmailLabel"></small>
           </div>
         </div>
@@ -1250,6 +1269,21 @@
       showToast(`تم إنشاء وتفعيل اشتراك "${center}" بنجاح`);
       await loadSubscriptions();
     };
+
+    // جلب رقم الإصدار الحالي تلقائياً من مستودع التوزيع العام
+    (async () => {
+      try {
+        const res = await fetch('https://api.github.com/repos/emontal303-rgb/BasarOne-Release/releases/latest');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.tag_name) {
+            document.querySelectorAll('.js-portal-ver').forEach(el => {
+              el.textContent = 'الإصدار ' + data.tag_name;
+            });
+          }
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 
