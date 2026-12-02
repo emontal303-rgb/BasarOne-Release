@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BasarOne — بورتال إدارة الاشتراكات والتراخيص</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #081222;
+      --navy: #1E3A5F;
+      --navy-dark: #0F2038;
+      --card: #102036;
+      --card-alt: #162B47;
+      --gold: #D4AF37;
+      --gold-bright: #F3C94B;
+      --text: #F8FAFC;
+      --mute: #9BB0C9;
+      --border: #254166;
+      --ok: #10B981;
+      --warn: #F59E0B;
+      --err: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #173052 0%, var(--bg) 55%, #050C17 100%);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    /* Login */
+    .login-wrap {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(165deg, #132742 0%, #0C1A2E 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .logo-ring {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .login-sub {
+      margin: 4px 0 20px;
+      font-size: 13px;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .field-label {
+      display: block;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mute);
+      margin-bottom: 6px;
+    }
+
+    .input,
+    select {
+      width: 100%;
+      background: #091424;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .input:focus,
+    select:focus {
+      border-color: var(--gold);
+    }
+
+    .pass-wrap {
+      position: relative;
+    }
+
+    .pass-wrap .input {
+      padding-left: 44px;
+    }
+
+    .pass-toggle {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--mute);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform .12s, opacity .15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0B1F3A;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.4px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ok {
+      background: #0F7B4C;
+      color: #fff;
+    }
+
+    .btn-warn {
+      background: #B45309;
+      color: #fff;
+    }
+
+    .btn-err {
+      background: #B91C1C;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .device-tree {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 29, 48, 0.55);
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-root,
+    .tree-branch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .tree-branch {
+      padding-right: 14px;
+      border-right: 2px solid rgba(212, 175, 55, 0.45);
+      margin-right: 6px;
+    }
+
+    .tree-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tree-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .tree-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .tree-del {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Topbar & KPIs */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      object-fit: cover;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .brand small {
+      color: var(--mute);
+      font-size: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 460px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--mute);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--gold-bright);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar .input,
+    .filter-bar select {
+      margin-bottom: 0;
+    }
+
+    /* Responsive Subscriber Cards */
+    .subs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 400px) {
+      .subs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card {
+      background: linear-gradient(170deg, var(--card-alt) 0%, var(--card) 100%);
+      border: 1.4px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .2s;
+    }
+
+    .sub-card.is-active {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .sub-card.is-pending {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .sub-card.is-suspended,
+    .sub-card.is-expired {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sub-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      margin: 0;
+    }
+
+    .sub-meta {
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    .badges-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .b-ACTIVE {
+      background: rgba(16, 185, 129, .18);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, .45);
+    }
+
+    .b-PENDING {
+      background: rgba(245, 158, 11, .18);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, .45);
+    }
+
+    .b-SUSPENDED,
+    .b-EXPIRED {
+      background: rgba(239, 68, 68, .18);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, .45);
+    }
+
+    .days-pill {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .days-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+    }
+
+    .days-soon {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDE047;
+    }
+
+    .days-zero {
+      background: rgba(239, 68, 68, 0.18);
+      color: #FCA5A5;
+    }
+
+    .info-box {
+      background: rgba(8, 18, 34, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mono {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--gold-bright);
+      direction: ltr;
+    }
+
+    .actions-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .actions-wrap .btn {
+      flex: 1 1 auto;
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #102036;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .err-msg {
+      color: #FCA5A5;
+      font-size: 13px;
+      margin-bottom: 10px;
+      min-height: 18px;
+      font-weight: 700;
+    }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp .2s ease-out;
+    }
+
+    .toast-ok {
+      background: #065F46;
+      color: #ECFDF5;
+      border: 1px solid #34D399;
+    }
+
+    .toast-err {
+      background: #7F1D1D;
+      color: #FEF2F2;
+      border: 1px solid #F87171;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- شاشة تسجيل الدخول -->
+    <section id="loginSection" class="login-wrap">
+      <div class="login-box">
+        <div class="logo-ring">
+          <img src="logo-basarone.png" alt="BasarOne Logo"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-size:28px;font-weight:900;color:#1E3A5F;&quot;>B</span>';" />
+        </div>
+        <h1 class="login-title">بورتال BasarOne التجاري</h1>
+        <p class="login-sub">إدارة التراخيص والاشتراكات السحابية</p>
+
+        <label class="field-label" for="emailInput">البريد الإلكتروني للإدارة</label>
+        <input id="emailInput" class="input" type="email" autocomplete="email" placeholder="admin@basarone.com" />
+
+        <label class="field-label" for="passInput">كلمة المرور</label>
+        <div class="pass-wrap">
+          <input id="passInput" class="input" type="password" autocomplete="current-password" placeholder="••••••••" />
+          <button id="togglePassBtn" type="button" class="pass-toggle">إظهار</button>
+        </div>
+
+        <div id="loginError" class="err-msg"></div>
+        <button id="loginBtn" class="btn btn-gold" style="width:100%; padding:12px;">دخول آمن للبورتال</button>
+      </div>
+    </section>
+
+    <!-- لوحة التحكم -->
+    <section id="dashboardSection" class="hidden">
+      <div class="topbar">
+        <div class="brand">
+          <img src="logo-basarone.png" alt="BasarOne" onerror="this.style.display='none'" />
+          <div>
+            <h1>BasarOne — بورتال الاشتراكات</h1>
+            <small id="adminEmailLabel"></small>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="newSubBtn" class="btn btn-gold">+ إضافة اشتراك</button>
+          <button id="refreshBtn" class="btn btn-outline">تحديث</button>
+          <button id="logoutBtn" class="btn btn-err">خروج</button>
+        </div>
+      </div>
+
+      <!-- كروت الملخص -->
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">الاشتراكات النشطة</div>
+          <div id="kpiActive" class="kpi-val">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">بانتظار التفعيل</div>
+          <div id="kpiPending" class="kpi-val">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">الإيرادات الفعالة</div>
+          <div id="kpiRevenue" class="kpi-val">0 ج.م</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">إجمالي السجلات</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <!-- فلترة وبحث -->
+      <div class="card filter-bar">
+        <input id="searchInput" class="input" style="flex:1; min-width:220px;"
+          placeholder="بحث باسم المركز أو معرف الجهاز أو المرجع..." />
+        <select id="statusFilter" style="width:200px; max-width:100%;">
+          <option value="ALL">جميع الحالات</option>
+          <option value="PENDING">بانتظار التفعيل (PENDING)</option>
+          <option value="ACTIVE">مفعل (ACTIVE)</option>
+          <option value="EXPIRED">منتهي (EXPIRED)</option>
+          <option value="SUSPENDED">موقوف (SUSPENDED)</option>
+        </select>
+      </div>
+
+      <!-- كروت الاشتراكات المتجاوبة للهواتف والكمبيوتر -->
+      <div id="subsGrid" class="subs-grid"></div>
+    </section>
+  </div>
+
+  <!-- نافذة إضافة اشتراك يدوي -->
+  <div id="manualModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 14px; color:var(--gold-bright);">إنشاء وتفعيل اشتراك جديد</h3>
+      <input id="mCenter" class="input" placeholder="اسم مركز البصريات *" />
+      <input id="mOwner" class="input" placeholder="اسم صاحب المركز" />
+      <input id="mPhone" class="input" placeholder="رقم الهاتف" />
+      <input id="mDevice" class="input mono" placeholder="معرف الجهاز (BSR-XXXX-XXXX-XXXX) *" />
+      <select id="mPlan">
+        <option value="monthly">الباقة الشهرية — 150 ج.م (30 يوم)</option>
+        <option value="semi_annual">باقة 6 شهور — 900 ج.م (180 يوم)</option>
+        <option value="annual">الباقة السنوية — 1,700 ج.م (365 يوم)</option>
+      </select>
+      <input id="mRef" class="input" placeholder="مرجع الدفع / ملاحظة" />
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+        <button id="cancelManualBtn" class="btn btn-outline">إلغاء</button>
+        <button id="saveManualBtn" class="btn btn-gold">إنشاء وتفعيل فوراً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد العمليات الاحترافية -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirmTitle" style="margin:0 0 8px; color:var(--gold-bright);">تأكيد العملية</h3>
+      <p id="confirmBody" style="margin:0 0 14px; font-size:13.5px; color:var(--text); line-height:1.6;"></p>
+      <input id="confirmInput" class="input mono hidden" placeholder="BSR-XXXX-XXXX-XXXX" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="confirmCancelBtn" class="btn btn-outline">إلغاء</button>
+        <button id="confirmOkBtn" class="btn btn-gold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://gmfgpcpkscakoxwdusri.supabase.co';
+    // يتم حقن المفتاح تلقائياً من GitHub Secrets أثناء النشر
+    const SUPABASE_ANON_KEY = 'sb_publishable__qIqHyZRW-as6sQlnoWRoA_tMrd5tyJ';
+
+    const PLANS = {
+      monthly: { name: 'الباقة الشهرية', price: 150, days: 30 },
+      semi_annual: { name: 'باقة 6 شهور', price: 900, days: 180 },
+      annual: { name: 'الباقة السنوية', price: 1700, days: 365 },
+    };
+
+    const $ = id => document.getElementById(id);
+    let sb = null;
+    let currentUser = null;
+    let allSubs = [];
+
+    function showToast(msg, type = 'ok') {
+      const box = $('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type === 'ok' ? 'toast-ok' : 'toast-err');
+      el.textContent = (type === 'ok' ? '✓ ' : '✕ ') + msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function openConfirmModal({ title, body, okText = 'تأكيد', okClass = 'btn-gold', withInput = false, placeholder = '' }) {
+      return new Promise(resolve => {
+        $('confirmTitle').textContent = title;
+        $('confirmBody').textContent = body;
+        $('confirmOkBtn').textContent = okText;
+        $('confirmOkBtn').className = 'btn ' + okClass;
+        const inp = $('confirmInput');
+        if (withInput) {
+          inp.value = '';
+          inp.placeholder = placeholder;
+          inp.classList.remove('hidden');
+        } else {
+          inp.classList.add('hidden');
+        }
+        $('confirmModal').classList.remove('hidden');
+
+        const cleanup = (val) => {
+          $('confirmModal').classList.add('hidden');
+          $('confirmOkBtn').onclick = null;
+          $('confirmCancelBtn').onclick = null;
+          resolve(val);
+        };
+        $('confirmCancelBtn').onclick = () => cleanup(null);
+        $('confirmOkBtn').onclick = () => cleanup(withInput ? inp.value.trim() : true);
+      });
+    }
+
+    $('togglePassBtn').onclick = () => {
+      const p = $('passInput');
+      const isHidden = p.type === 'password';
+      p.type = isHidden ? 'text' : 'password';
+      $('togglePassBtn').textContent = isHidden ? 'إخفاء' : 'إظهار';
+    };
+
+    function initSupabase() {
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('__' + 'SUPABASE_ANON_KEY__')) {
+        return false;
+      }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return true;
+    }
+
+    async function performLogin() {
+      const email = $('emailInput').value.trim();
+      const password = $('passInput').value;
+      $('loginError').textContent = '';
+
+      if (!initSupabase()) {
+        $('loginError').textContent = 'البورتال بانتظار نشره عبر GitHub Actions (تأكد من تفعيل Source: GitHub Actions في Settings -> Pages).';
+        return;
+      }
+      if (!email || !password) {
+        $('loginError').textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
+        return;
+      }
+
+      $('loginBtn').disabled = true;
+      $('loginBtn').textContent = 'جارٍ التحقق...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error || !data.user) {
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'دخول آمن للبورتال';
+        $('loginError').textContent = 'بيانات الدخول غير صحيحة: ' + (error?.message || '');
+        return;
+      }
+      currentUser = data.user;
+
+      const { data: adminCheck } = await sb
+        .from('portal_admins')
+        .select('user_id')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (!adminCheck) {
+        await sb.auth.signOut();
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'دخول آمن للبورتال';
+        $('loginError').textContent = 'هذا الحساب غير مسجل كمدير في جدول portal_admins.';
+        return;
+      }
+
+      $('adminEmailLabel').textContent = currentUser.email;
+      $('loginSection').classList.add('hidden');
+      $('dashboardSection').classList.remove('hidden');
+      showToast('تم تسجيل الدخول بنجاح');
+      await loadSubscriptions();
+    }
+
+    $('loginBtn').onclick = performLogin;
+    $('passInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performLogin();
+    });
+
+    $('logoutBtn').onclick = async () => {
+      if (sb) await sb.auth.signOut();
+      location.reload();
+    };
+
+    $('refreshBtn').onclick = async () => {
+      await loadSubscriptions();
+      showToast('تم تحديث قائمة الاشتراكات');
+    };
+    $('searchInput').oninput = renderCards;
+    $('statusFilter').onchange = renderCards;
+
+    async function loadSubscriptions() {
+      const { data, error } = await sb
+        .from('subscriptions')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      if (error) {
+        showToast('تعذر جلب الاشتراكات: ' + error.message, 'err');
+        return;
+      }
+      allSubs = data || [];
+      updateKpis();
+      renderCards();
+    }
+
+    function updateKpis() {
+      const active = allSubs.filter(s => s.status === 'ACTIVE');
+      const pending = allSubs.filter(s => s.status === 'PENDING');
+      const rev = active.reduce((acc, s) => acc + Number(s.price_egp || 0), 0);
+      $('kpiActive').textContent = active.length;
+      $('kpiPending').textContent = pending.length;
+      $('kpiRevenue').textContent = rev.toLocaleString('ar-EG') + ' ج.م';
+      $('kpiTotal').textContent = allSubs.length;
+    }
+
+    function calcDaysLeft(expiresAt) {
+      if (!expiresAt) return null;
+      const diff = new Date(expiresAt).getTime() - Date.now();
+      return Math.max(0, Math.ceil(diff / 86400000));
+    }
+
+    function renderCards() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const st = $('statusFilter').value;
+      const filtered = allSubs.filter(s => {
+        if (st !== 'ALL' && s.status !== st) return false;
+        if (!q) return true;
+        return (
+          (s.center_name || '').toLowerCase().includes(q) ||
+          (s.owner_name || '').toLowerCase().includes(q) ||
+          (s.primary_device_id || '').toLowerCase().includes(q) ||
+          (s.subscriber_id || '').toLowerCase().includes(q) ||
+          (s.transaction_ref || '').toLowerCase().includes(q)
+        );
+      });
+
+      const grid = $('subsGrid');
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--mute); padding:32px;">لا توجد اشتراكات مطابقة للبحث الحالي.</div>';
+        return;
+      }
+
+      for (const s of filtered) {
+        const exp = s.expires_at ? new Date(s.expires_at).toLocaleDateString('ar-EG') : '—';
+        const daysLeft = calcDaysLeft(s.expires_at);
+        let daysHtml = '';
+        if (s.status === 'ACTIVE' && daysLeft !== null) {
+          const cls = daysLeft <= 3 ? (daysLeft === 0 ? 'days-zero' : 'days-soon') : 'days-ok';
+          const txt = daysLeft === 0 ? 'ينتهي اليوم' : `متبقي ${daysLeft} يوم`;
+          daysHtml = `<span class="days-pill ${cls}">${txt}</span>`;
+        } else if (s.status === 'EXPIRED') {
+          daysHtml = `<span class="days-pill days-zero">منتهي (0 يوم)</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = `sub-card is-${(s.status || '').toLowerCase()}`;
+        card.innerHTML = `
+          <div class="sub-head">
+            <div>
+              <h3 class="sub-title">${s.center_name || 'مركز بدون اسم'}</h3>
+              <div class="sub-meta">${s.owner_name || '—'} ${s.phone ? '• ' + s.phone : ''}</div>
+            </div>
+            <div class="badges-col">
+              <span class="badge b-${s.status}">${s.status}</span>
+              ${daysHtml}
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div class="info-row">
+              <span>الباقة:</span>
+              <strong style="color:var(--gold-bright)">${s.plan_name} — ${s.price_egp} ج.م (${s.duration_days} يوم)</strong>
+            </div>
+            <div class="info-row">
+              <span>كود الحساب:</span>
+              <span class="mono">${s.subscriber_id}</span>
+            </div>
+            <div class="info-row">
+              <span>الأجهزة المفعلة:</span>
+              <strong>${(s.allowed_device_ids || []).length} / ${s.max_devices || 5}</strong>
+            </div>
+            <div class="device-tree">
+              <div class="tree-root">
+                <span>🖥️ الرئيسي: <span class="mono">${s.primary_device_id}</span></span>
+                <div class="tree-actions">
+                  <button class="tree-btn" title="تعديل المعرف الرئيسي" onclick="editDevicePrompt('${s.id}', '${s.primary_device_id}', true)">✏️</button>
+                </div>
+              </div>
+              ${(s.allowed_device_ids || []).filter(d => d !== s.primary_device_id).map(d => `
+                <div class="tree-branch">
+                  <span>↳ <span class="mono">${d}</span></span>
+                  <div class="tree-actions">
+                    <button class="tree-btn" title="تعديل المعرف" onclick="editDevicePrompt('${s.id}', '${d}', false)">✏️</button>
+                    <button class="tree-btn tree-del" title="حذف الجهاز" onclick="removeDevicePrompt('${s.id}', '${d}')">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="info-row">
+              <span>الدفع والمرجع:</span>
+              <span>${s.payment_method || '—'} ${s.transaction_ref ? '(' + s.transaction_ref + ')' : ''}</span>
+            </div>
+            <div class="info-row">
+              <span>تاريخ الانتهاء:</span>
+              <strong>${exp}</strong>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="adjDays_${s.id}" type="number" class="input" style="margin:0; padding:7px 10px; font-size:12.5px; flex:1;" placeholder="تعديل الأيام (+5 أو -5)" />
+            <button class="btn btn-gold btn-sm" style="flex:0 0 auto; padding:8px 14px;" onclick="adjustDays('${s.id}', '${(s.center_name || '').replace(/'/g, '')}')">تطبيق</button>
+          </div>
+
+          <div class="actions-wrap">
+            <button class="btn btn-ok btn-sm" onclick="activateSub('${s.id}', ${s.duration_days}, '${(s.center_name || '').replace(/'/g, '')}')">تفعيل / تجديد</button>
+            <button class="btn btn-outline btn-sm" onclick="addDevicePrompt('${s.id}', '${(s.center_name || '').replace(/'/g, '')}')">+ جهاز</button>
+            <button class="btn btn-warn btn-sm" onclick="suspendSub('${s.id}', '${(s.center_name || '').replace(/'/g, '')}')">إيقاف</button>
+            <button class="btn btn-err btn-sm" onclick="deleteSub('${s.id}', '${s.subscriber_id}', '${(s.center_name || '').replace(/'/g, '')}')">حذف</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    window.adjustDays = async (id, centerName) => {
+      const inp = document.getElementById('adjDays_' + id);
+      const delta = parseInt((inp?.value || '').trim(), 10);
+      if (isNaN(delta) || delta === 0) {
+        showToast('أدخل عدداً صحيحاً للأيام (مثال: 5 أو -5)', 'err');
+        return;
+      }
+      const sub = allSubs.find(x => x.id === id);
+      if (!sub) return;
+
+      const now = new Date();
+      const baseMs = sub.expires_at && new Date(sub.expires_at).getTime() > now.getTime()
+        ? new Date(sub.expires_at).getTime()
+        : now.getTime();
+      const newExp = new Date(baseMs + delta * 86400000);
+      const newDaysLeft = Math.max(0, Math.ceil((newExp.getTime() - now.getTime()) / 86400000));
+      const newStatus = newExp.getTime() > now.getTime() ? 'ACTIVE' : 'EXPIRED';
+
+      const ok = await openConfirmModal({
+        title: 'تأكيد تعديل مدة الاشتراك',
+        body: `سيتم ${delta > 0 ? 'زيادة' : 'خصم'} ${Math.abs(delta)} يوم لاشتراك "${centerName}" ليصبح المتبقي (${newDaysLeft} يوم). هل تريد المتابعة؟`,
+        okText: 'تطبيق التعديل',
+        okClass: 'btn-gold',
+      });
+      if (!ok) return;
+
+      const { error } = await sb.from('subscriptions').update({
+        expires_at: newExp.toISOString(),
+        status: newStatus,
+        activated_at: sub.activated_at || now.toISOString(),
+        updated_at: now.toISOString(),
+      }).eq('id', id);
+      if (error) return showToast('فشل تعديل الأيام: ' + error.message, 'err');
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'ADJUST_DAYS',
+        subscription_id: id,
+        details_json: { delta, newDaysLeft, newStatus },
+      });
+      showToast(`تم تعديل مدة اشتراك "${centerName}" (${newDaysLeft} يوم متبقي)`);
+      await loadSubscriptions();
+    };
+
+    window.activateSub = async (id, days, centerName) => {
+      const ok = await openConfirmModal({
+        title: 'تأكيد تفعيل / تجديد الاشتراك',
+        body: `هل تريد تفعيل اشتراك "${centerName}" لمدة ${days} يوماً اعتباراً من الآن؟`,
+        okText: 'تفعيل الآن',
+        okClass: 'btn-ok',
+      });
+      if (!ok) return;
+
+      const now = new Date();
+      const exp = new Date(now.getTime() + Number(days) * 86400000);
+      const { error } = await sb.from('subscriptions').update({
+        status: 'ACTIVE',
+        activated_at: now.toISOString(),
+        expires_at: exp.toISOString(),
+        updated_at: now.toISOString(),
+      }).eq('id', id);
+      if (error) return showToast('فشل التفعيل: ' + error.message, 'err');
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'ACTIVATE_SUBSCRIPTION',
+        subscription_id: id,
+        details_json: { days },
+      });
+      showToast(`تم تفعيل اشتراك "${centerName}" بنجاح`);
+      await loadSubscriptions();
+    };
+
+    window.suspendSub = async (id, centerName) => {
+      const ok = await openConfirmModal({
+        title: 'تأكيد إيقاف الاشتراك',
+        body: `هل أنت متأكد من إيقاف اشتراك "${centerName}"؟ لن يتمكن المستخدم من استخدام المزايا السحابية حتى إعادة التفعيل.`,
+        okText: 'إيقاف الاشتراك',
+        okClass: 'btn-warn',
+      });
+      if (!ok) return;
+
+      const { error } = await sb.from('subscriptions').update({
+        status: 'SUSPENDED',
+        updated_at: new Date().toISOString(),
+      }).eq('id', id);
+      if (error) return showToast('فشل الإيقاف: ' + error.message, 'err');
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'SUSPEND_SUBSCRIPTION',
+        subscription_id: id,
+      });
+      showToast(`تم إيقاف اشتراك "${centerName}"`);
+      await loadSubscriptions();
+    };
+
+    window.deleteSub = async (id, subscriberId, centerName) => {
+      const ok = await openConfirmModal({
+        title: 'تأكيد حذف الاشتراك نهائياً',
+        body: `تحذير: سيتم حذف اشتراك "${centerName}" وربط أجهزته نهائياً من قاعدة البيانات وسينعكس ذلك على المستخدم فوراً. هل تريد المتابعة؟`,
+        okText: 'حذف نهائي',
+        okClass: 'btn-err',
+      });
+      if (!ok) return;
+
+      if (subscriberId) {
+        await sb.from('device_staff_bindings').delete().eq('subscriber_id', subscriberId);
+      }
+      const { error } = await sb.from('subscriptions').delete().eq('id', id);
+      if (error) return showToast('فشل الحذف: ' + error.message, 'err');
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'DELETE_SUBSCRIPTION',
+        subscription_id: id,
+        details_json: { centerName, subscriberId },
+      });
+      showToast(`تم حذف اشتراك "${centerName}" من قاعدة البيانات`);
+      await loadSubscriptions();
+    };
+
+    window.addDevicePrompt = async (id, centerName) => {
+      const dev = await openConfirmModal({
+        title: 'إضافة جهاز جديد للاشتراك',
+        body: `أدخل معرف الجهاز الإضافي لربطه بحساب "${centerName}":`,
+        okText: 'إضافة الجهاز',
+        okClass: 'btn-gold',
+        withInput: true,
+        placeholder: 'BSR-XXXX-XXXX-XXXX',
+      });
+      if (!dev) return;
+      const sub = allSubs.find(x => x.id === id);
+      if (!sub) return;
+      const list = Array.from(new Set([...(sub.allowed_device_ids || []), dev.toUpperCase()]));
+      const { error } = await sb.from('subscriptions').update({
+        allowed_device_ids: list,
+        updated_at: new Date().toISOString(),
+      }).eq('id', id);
+      if (error) return showToast('فشل إضافة الجهاز: ' + error.message, 'err');
+
+      const { error: bindErr } = await sb.from('device_staff_bindings').upsert({
+        id: 'BND-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+        subscriber_id: sub.subscriber_id,
+        device_id: dev.toUpperCase(),
+        is_primary: false,
+        is_active: true,
+      }, { onConflict: 'subscriber_id,device_id', ignoreDuplicates: true });
+      if (bindErr) return showToast('تمت إضافة الجهاز للاشتراك لكن تعذر تسجيله للصلاحيات: ' + bindErr.message, 'err');
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'ADD_DEVICE',
+        subscription_id: id,
+        details_json: { device: dev.toUpperCase() },
+      });
+      showToast(`تم ربط الجهاز ${dev.toUpperCase()} بنجاح`);
+      await loadSubscriptions();
+    };
+
+    window.editDevicePrompt = async (id, oldDev, isPrimary) => {
+      const sub = allSubs.find(x => x.id === id);
+      if (!sub) return;
+      const newDevRaw = await openConfirmModal({
+        title: isPrimary ? 'تعديل معرف الجهاز الرئيسي' : 'تعديل معرف الجهاز الفرعي',
+        body: `أدخل معرف الجهاز الجديد بدلاً من (${oldDev}):`,
+        okText: 'حفظ التعديل',
+        okClass: 'btn-gold',
+        withInput: true,
+        placeholder: oldDev,
+      });
+      if (!newDevRaw) return;
+      const newDev = newDevRaw.trim().toUpperCase();
+      if (!newDev || newDev === oldDev) return;
+
+      const updatedAllowed = Array.from(new Set(
+        (sub.allowed_device_ids || []).map(d => d === oldDev ? newDev : d)
+      ));
+      const payload = {
+        allowed_device_ids: updatedAllowed,
+        updated_at: new Date().toISOString(),
+      };
+      if (isPrimary) payload.primary_device_id = newDev;
+
+      const { error } = await sb.from('subscriptions').update(payload).eq('id', id);
+      if (error) return showToast('فشل تعديل المعرف: ' + error.message, 'err');
+
+      await sb.from('device_staff_bindings')
+        .update({ device_id: newDev, updated_at: new Date().toISOString() })
+        .eq('subscriber_id', sub.subscriber_id)
+        .eq('device_id', oldDev);
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'EDIT_DEVICE',
+        subscription_id: id,
+        details_json: { old_device: oldDev, new_device: newDev, is_primary: isPrimary },
+      });
+      showToast(`تم تعديل المعرف إلى ${newDev}`);
+      await loadSubscriptions();
+    };
+
+    window.removeDevicePrompt = async (id, dev) => {
+      const sub = allSubs.find(x => x.id === id);
+      if (!sub) return;
+      const ok = await openConfirmModal({
+        title: 'تأكيد حذف الجهاز الفرعي',
+        body: `هل تريد حذف الجهاز ${dev} من حساب "${sub.center_name || ''}"؟`,
+        okText: 'حذف الجهاز',
+        okClass: 'btn-err',
+      });
+      if (!ok) return;
+
+      const updatedAllowed = (sub.allowed_device_ids || []).filter(d => d !== dev);
+      const { error } = await sb.from('subscriptions').update({
+        allowed_device_ids: updatedAllowed,
+        updated_at: new Date().toISOString(),
+      }).eq('id', id);
+      if (error) return showToast('فشل حذف الجهاز: ' + error.message, 'err');
+
+      await sb.from('device_staff_bindings')
+        .delete()
+        .eq('subscriber_id', sub.subscriber_id)
+        .eq('device_id', dev);
+
+      await sb.from('admin_audit_logs').insert({
+        admin_email: currentUser.email,
+        action: 'REMOVE_DEVICE',
+        subscription_id: id,
+        details_json: { device: dev },
+      });
+      showToast(`تم حذف الجهاز ${dev}`);
+      await loadSubscriptions();
+    };
+
+    $('newSubBtn').onclick = () => $('manualModal').classList.remove('hidden');
+    $('cancelManualBtn').onclick = () => $('manualModal').classList.add('hidden');
+    $('saveManualBtn').onclick = async () => {
+      const center = $('mCenter').value.trim();
+      const dev = $('mDevice').value.trim().toUpperCase();
+      const planId = $('mPlan').value;
+      const spec = PLANS[planId];
+      if (!center || !dev) {
+        showToast('اسم المركز ومعرف الجهاز مطلوبان', 'err');
+        return;
+      }
+
+      const ok = await openConfirmModal({
+        title: 'تأكيد إنشاء اشتراك جديد',
+        body: `سيتم إنشاء وتفعيل اشتراك "${center}" على "${spec.name}" للجهاز ${dev}. هل تريد المتابعة؟`,
+        okText: 'إنشاء وتفعيل',
+        okClass: 'btn-gold',
+      });
+      if (!ok) return;
+
+      const now = new Date();
+      const exp = new Date(now.getTime() + spec.days * 86400000);
+      const id = 'SUB-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      const subscriberId = 'BSR-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      const { error } = await sb.from('subscriptions').insert({
+        id,
+        subscriber_id: subscriberId,
+        center_name: center,
+        owner_name: $('mOwner').value.trim(),
+        phone: $('mPhone').value.trim(),
+        plan_id: planId,
+        plan_name: spec.name,
+        price_egp: spec.price,
+        duration_days: spec.days,
+        payment_method: 'manual_portal',
+        transaction_ref: $('mRef').value.trim(),
+        status: 'ACTIVE',
+        primary_device_id: dev,
+        allowed_device_ids: [dev],
+        activated_at: now.toISOString(),
+        expires_at: exp.toISOString(),
+      });
+      if (error) return showToast('فشل إنشاء الاشتراك: ' + error.message, 'err');
+      $('manualModal').classList.add('hidden');
+      showToast(`تم إنشاء وتفعيل اشتراك "${center}" بنجاح`);
+      await loadSubscriptions();
+    };
+  </script>
+</body>
+
+</html>
