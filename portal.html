@@ -785,7 +785,35 @@
       if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('__' + 'SUPABASE_ANON_KEY__')) {
         return false;
       }
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+        },
+      });
+      return true;
+    }
+
+    async function enterDashboard(user, showWelcomeToast = false) {
+      currentUser = user;
+      const { data: adminCheck } = await sb
+        .from('portal_admins')
+        .select('user_id')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (!adminCheck) {
+        await sb.auth.signOut();
+        currentUser = null;
+        return false;
+      }
+
+      $('adminEmailLabel').textContent = currentUser.email;
+      $('loginSection').classList.add('hidden');
+      $('dashboardSection').classList.remove('hidden');
+      if (showWelcomeToast) showToast('تم تسجيل الدخول بنجاح');
+      await loadSubscriptions();
       return true;
     }
 
@@ -795,7 +823,7 @@
       $('loginError').textContent = '';
 
       if (!initSupabase()) {
-        $('loginError').textContent = 'البورتال بانتظار نشره عبر GitHub Actions (تأكد من تفعيل Source: GitHub Actions في Settings -> Pages).';
+        $('loginError').textContent = 'البورتال بانتظار نشره عبر GitHub Actions.';
         return;
       }
       if (!email || !password) {
@@ -813,28 +841,25 @@
         $('loginError').textContent = 'بيانات الدخول غير صحيحة: ' + (error?.message || '');
         return;
       }
-      currentUser = data.user;
 
-      const { data: adminCheck } = await sb
-        .from('portal_admins')
-        .select('user_id')
-        .eq('user_id', currentUser.id)
-        .maybeSingle();
-
-      if (!adminCheck) {
-        await sb.auth.signOut();
+      const ok = await enterDashboard(data.user, true);
+      if (!ok) {
         $('loginBtn').disabled = false;
         $('loginBtn').textContent = 'دخول آمن للبورتال';
         $('loginError').textContent = 'هذا الحساب غير مسجل كمدير في جدول portal_admins.';
-        return;
       }
-
-      $('adminEmailLabel').textContent = currentUser.email;
-      $('loginSection').classList.add('hidden');
-      $('dashboardSection').classList.remove('hidden');
-      showToast('تم تسجيل الدخول بنجاح');
-      await loadSubscriptions();
     }
+
+    // استعادة الجلسة تلقائياً عند عمل Refresh للصفحة
+    (async () => {
+      if (!initSupabase()) return;
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          await enterDashboard(data.session.user, false);
+        }
+      } catch (_) {}
+    })();
 
     $('loginBtn').onclick = performLogin;
     $('passInput').addEventListener('keydown', (e) => {
